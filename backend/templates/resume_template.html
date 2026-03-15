@@ -1,0 +1,194 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <style>
+        @page {
+            size: A4;
+            margin: 0.6in 0.7in;
+        }
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            font-family: 'Calibri', 'Helvetica Neue', Arial, sans-serif;
+            font-size: 11pt;
+            line-height: 1.45;
+            color: #1a1a1a;
+        }
+        .header {
+            text-align: center;
+            margin-bottom: 12px;
+        }
+        .header h1 {
+            font-size: 22pt;
+            font-weight: 700;
+            letter-spacing: 0.5px;
+            margin-bottom: 4px;
+        }
+        .contact {
+            font-size: 10pt;
+            color: #444;
+        }
+        .contact span::after {
+            content: " | ";
+            color: #999;
+        }
+        .contact span:last-child::after {
+            content: "";
+        }
+        h2 {
+            font-size: 12pt;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 1.2px;
+            border-bottom: 1.5px solid #2c2c2c;
+            padding-bottom: 3px;
+            margin-top: 14px;
+            margin-bottom: 6px;
+            color: #1a1a1a;
+        }
+        .summary {
+            font-size: 10.5pt;
+            color: #333;
+            margin-bottom: 4px;
+        }
+        .exp-item {
+            margin-bottom: 10px;
+        }
+        .exp-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: baseline;
+        }
+        .exp-title {
+            font-weight: 700;
+            font-size: 11pt;
+        }
+        .exp-dates {
+            font-size: 10pt;
+            color: #555;
+            white-space: nowrap;
+        }
+        ul {
+            margin: 3px 0 0 18px;
+            padding: 0;
+        }
+        li {
+            margin-bottom: 2px;
+            font-size: 10.5pt;
+        }
+        .edu-line {
+            margin-bottom: 4px;
+        }
+        .edu-line strong {
+            font-size: 11pt;
+        }
+        .edu-meta {
+            font-size: 10pt;
+            color: #555;
+        }
+        .skills-row {
+            margin-bottom: 3px;
+            font-size: 10.5pt;
+        }
+        .skills-row strong {
+            font-weight: 700;
+        }
+        .project-item {
+            margin-bottom: 6px;
+        }
+        .project-name {
+            font-weight: 700;
+        }
+        .project-tech {
+            font-size: 10pt;
+            color: #555;
+        }
+        .project-desc {
+            font-size: 10.5pt;
+            margin-top: 2px;
+        }
+    </style>
+</head>
+<body>
+    <div class="header">
+        <h1>{{ resume.personal_info.name | default('') }}</h1>
+        <div class="contact">
+            {% if resume.personal_info.email %}<span>{{ resume.personal_info.email }}</span>{% endif %}
+            {% if resume.personal_info.phone %}<span>{{ resume.personal_info.phone }}</span>{% endif %}
+            {% if resume.personal_info.location %}<span>{{ resume.personal_info.location }}</span>{% endif %}
+            {% if resume.personal_info.linkedin %}<span>{{ resume.personal_info.linkedin }}</span>{% endif %}
+            {% if resume.personal_info.github %}<span>{{ resume.personal_info.github }}</span>{% endif %}
+        </div>
+    </div>
+
+    {% if resume.personal_info.summary %}
+    <h2>Professional Summary</h2>
+    <p class="summary">{{ resume.personal_info.summary }}</p>
+    {% endif %}
+
+    {% if resume.experience %}
+    <h2>Experience</h2>
+    {% for exp in resume.experience %}
+    <div class="exp-item">
+        <div class="exp-header">
+            <span class="exp-title">{{ exp.role | default('') }} — {{ exp.company | default('') }}</span>
+            <span class="exp-dates">{{ exp.start_date | default('') }} - {{ exp.end_date | default('') }}</span>
+        </div>
+        {% if exp.bullets %}
+        <ul>
+            {% for bullet in exp.bullets %}
+            <li>{{ bullet }}</li>
+            {% endfor %}
+        </ul>
+        {% endif %}
+    </div>
+    {% endfor %}
+    {% endif %}
+
+    {% if resume.education %}
+    <h2>Education</h2>
+    {% for edu in resume.education %}
+    <div class="edu-line">
+        <strong>{{ edu.degree | default('') }} — {{ edu.university | default('') }}</strong>
+        <span class="edu-meta">
+            {% if edu.year %} | {{ edu.year }}{% endif %}
+            {% if edu.gpa %} | GPA: {{ edu.gpa }}{% endif %}
+        </span>
+        {% if edu.details %}<br><span style="font-size: 10pt;">{{ edu.details }}</span>{% endif %}
+    </div>
+    {% endfor %}
+    {% endif %}
+
+    {% if resume.skills %}
+    <h2>Skills</h2>
+    {% for skill_group in resume.skills %}
+    <div class="skills-row">
+        <strong>{{ skill_group.category | default('') }}:</strong> {{ skill_group.items | join(', ') }}
+    </div>
+    {% endfor %}
+    {% endif %}
+
+    {% if resume.projects %}
+    <h2>Projects</h2>
+    {% for proj in resume.projects %}
+    <div class="project-item">
+        <span class="project-name">{{ proj.name | default('') }}</span>
+        {% if proj.tech_stack %}
+        <span class="project-tech">[{{ proj.tech_stack | join(', ') }}]</span>
+        {% endif %}
+        {% if proj.description %}
+        <p class="project-desc">{{ proj.description }}</p>
+        {% endif %}
+    </div>
+    {% endfor %}
+    {% endif %}
+
+    {% for item in resume.extra_info %}
+    {% if item.label and item.content %}
+    <h2>{{ item.label }}</h2>
+    <p>{{ item.content }}</p>
+    {% endif %}
+    {% endfor %}
+</body>
+</html>
